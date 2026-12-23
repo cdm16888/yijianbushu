@@ -12,7 +12,7 @@
 - 自动生成订阅链接和二维码 `subscription_qr.png`
 - 自动检测宝塔面板 nginx 与系统 nginx，写入正确的配置路径
 - 已有 Xray 配置自动备份合并；多 IP 服务器自动绑定正确出口 IP
-- 本地 Windows 自动从 GitHub 下载安装 v2rayN，写入订阅，设置 HY2 内核为 sing-box，设置登录自启动，使用自带 sing-box 测速
+- 本地 Windows 自动从 GitHub 下载安装 v2rayN，写入订阅，设置 HY2 内核为 sing-box，设置登录自启动，创建桌面快捷方式，使用自带 sing-box 测速
 
 ## 环境要求
 
@@ -119,6 +119,17 @@ nginx -t && systemctl reload nginx
 journalctl -u hysteria-server -n 50 --no-pager
 ```
 
+## 使用说明（v2rayN）
+
+部署完成后脚本会在桌面创建 **v2rayN** 快捷方式，并打印使用步骤：
+
+1. 双击桌面「v2rayN」快捷方式打开 v2rayN
+2. 底部点击 **「启用 Tun」** 打开 TUN 模式（按钮变绿）
+3. 底部代理模式下拉选择 **「自动配置系统代理」**
+4. 路由建议保持 `V4-绕过大陆(Whitelist)`
+5. 节点列表选择 `HY2` 或 `VLESS-REALITY` 节点，双击设为活动节点
+6. 连接成功后即可使用；关闭时先取消 TUN/系统代理再退出
+
 ## 验证方法
 
 ```bash
@@ -144,7 +155,7 @@ curl -s -m 20 -o /dev/null -w "%{url_effective}\n" -L \
 - **已有 v2rayN 在别处**：加 `--v2rayn-dir 现有目录`，避免安装第二份
 - **不是 Windows/无桌面**：加 `--skip-v2rayn` 只部署服务器
 - **Linux 下运行脚本**：只执行服务器部署部分，本地 v2rayN 自动跳过
-- **v2rayN 首次启动**：脚本会自动启动一次等待生成 `guiConfigs/guiConfig.json` 和 `guiNDB.db`，随后关闭并配置
+- **v2rayN 首次启动**：脚本会自动启动一次等待生成 `guiConfigs/guiNConfig.json` 和 `guiNDB.db`，随后关闭并配置
 
 ## 安全与免责声明
 

@@ -880,6 +880,61 @@ def write_v2rayn_subscription(app_dir, sub_url, sub_remarks, uris):
     return inserted
 
 
+def create_v2rayn_desktop_shortcut(exe):
+    """在 Windows 当前用户桌面创建 v2rayN.lnk 快捷方式。"""
+    if not sys.platform.startswith("win"):
+        return None
+    exe_abs = os.path.abspath(exe)
+    ps1 = r'''$ErrorActionPreference = 'Stop'
+$exe = 'EXE_PATH'
+$work = Split-Path -Parent $exe
+$desktop = [Environment]::GetFolderPath('Desktop')
+$lnk = Join-Path $desktop 'v2rayN.lnk'
+$ws = New-Object -ComObject WScript.Shell
+$s = $ws.CreateShortcut($lnk)
+$s.TargetPath = $exe
+$s.WorkingDirectory = $work
+$s.IconLocation = $exe
+$s.Description = 'v2rayN'
+$s.Save()
+Write-Output $lnk
+'''
+    ps1 = ps1.replace("EXE_PATH", exe_abs.replace("'", "''"))
+    tmp = os.path.join(tempfile.gettempdir(), "v2rayn_shortcut_%d.ps1" % os.getpid())
+    with open(tmp, "w", encoding="utf-8-sig") as f:
+        f.write(ps1)
+    try:
+        rc, out, err = _local_run(
+            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", tmp],
+            timeout=60,
+        )
+        lines = [x.strip() for x in out.splitlines() if x.strip()]
+        if rc == 0 and lines:
+            print("已创建桌面快捷方式:", lines[-1])
+            return lines[-1]
+        print("创建桌面快捷方式失败:", (err or out).strip()[:150])
+    except Exception as e:
+        print("创建桌面快捷方式失败:", e)
+    finally:
+        try:
+            os.remove(tmp)
+        except Exception:
+            pass
+    return None
+
+
+def print_usage_guide(node_name):
+    print("""
+使用方法（v2rayN）：
+  1. 双击桌面「v2rayN」快捷方式打开 v2rayN
+  2. 底部点击「启用 Tun」打开 TUN 模式（按钮变绿即为开启）
+  3. 底部代理模式下拉选择「自动配置系统代理」
+  4. 路由建议保持「V4-绕过大陆(Whitelist)」
+  5. 节点列表选择「%s」或「%s-Reality」，双击设为活动节点
+  6. 连接成功后即可使用；如需关闭，先关闭 TUN/系统代理再退出 v2rayN
+""" % (node_name, node_name))
+
+
 def set_v2rayn_autostart(exe):
     if not sys.platform.startswith("win"):
         print("非 Windows，跳过自启动设置")
@@ -1096,10 +1151,12 @@ def main():
 
     v2rayn_exe = None
     v2rayn_test_ok = None
+    shortcut_path = None
     if not args.skip_v2rayn and sys.platform.startswith("win"):
         try:
             print("\n本地 Windows 自动化：安装/配置 v2rayN ...")
             v2rayn_exe = install_v2rayn(args.v2rayn_dir, args.v2rayn_zip)
+            shortcut_path = create_v2rayn_desktop_shortcut(v2rayn_exe)
             stop_v2rayn()
             app_dir = ensure_v2rayn_config(v2rayn_exe)
             stop_v2rayn()
@@ -1141,8 +1198,11 @@ def main():
     print("Reality URI  :", reality_uri)
     if v2rayn_exe:
         print("v2rayN       :", v2rayn_exe, "（HY2 内核已设 sing-box，已导入订阅并设自启动）")
+        if shortcut_path:
+            print("桌面快捷方式 :", shortcut_path)
         print("v2rayN 测速  :", "正常" if v2rayn_test_ok else "未通过（请查看上方输出）")
     print("=" * 60)
+    print_usage_guide(args.name)
 
 
 if __name__ == "__main__":

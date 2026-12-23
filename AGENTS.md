@@ -41,7 +41,7 @@
    python deploy_node.py --host <IP> --user <USER> --password '<PASSWORD>' --name <NODE_NAME> --port <PORT>
    ```
 4. 等待脚本结束（服务器依赖安装和 v2rayN 下载可能需要几分钟）
-5. 按下方验收标准检查输出
+5. 按下方验收标准检查输出，并把「部署完成后告诉用户的话」中的使用说明转达给用户
 
 ## 验收标准
 
@@ -59,9 +59,23 @@
   - `guiConfigs/guiNConfig.json` 中 `CoreTypeItem` 的 `ConfigType=7` 映射 `CoreType=24`（HY2 → sing-box）
   - `guiConfigs/guiNDB.db` 中已写入订阅和 HY2 / VLESS-REALITY 两个节点
   - 已设置登录自启动（计划任务或 HKCU Run 注册表）
+  - 桌面已创建 `v2rayN.lnk` 快捷方式（`%USERPROFILE%\Desktop\v2rayN.lnk`）
   - 脚本输出 `HY2 连通性测试 gstatic 204: 204`
   - `HY2 下载测速` > 0（正常 0.3–9 MB/s，慢速时段可能较低但不应为 0）
 - 经节点访问 Google 最终 URL 为 `https://www.google.com/`（不是 `www.google.com.hk`）
+
+## 部署完成后告诉用户的话（必须转达）
+
+部署完成后请告诉用户如何使用 v2rayN：
+
+1. 双击桌面 **v2rayN** 快捷方式打开 v2rayN
+2. 底部点击 **「启用 Tun」** 打开 TUN 模式（按钮变绿）
+3. 底部代理模式下拉选择 **「自动配置系统代理」**
+4. 路由可保持 `V4-绕过大陆(Whitelist)`
+5. 在节点列表选择 `HY2` 或 `VLESS-REALITY` 节点，双击设为活动节点
+6. 连接成功后即可使用；退出前先取消 TUN/系统代理
+
+如果用户找不到快捷方式，可手动运行脚本输出中的 v2rayN 安装路径下的 `v2rayN.exe`。
 
 ## 失败处理 / 降级
 
