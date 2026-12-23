@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# 本地敏感/生成文件（不要提交）
+.env
+*.env
+*.pem
+*.key
+*_qr.png
+subscription_qr.png
+guiConfigs/
+guiNDB.db
+guiNConfig.json
+*.db
+*.log
+ssh_*.py
+节点信息.md
+sub_files.json
+node_config.json
+clash_node.yaml
+vless_link.txt
+sub_b64.txt
+sub_token.txt
+
+# 本地临时
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
