@@ -1,3 +1,5 @@
+> **重要说明：仅用于服务器部署交流学习使用，请勿用于其他用途。**
+
 # HY2 + VLESS-REALITY 一键部署
 
 一键部署 **Hysteria2（UDP 8443）** 和 **VLESS + REALITY（TCP 443）** 节点，并在本地 Windows 自动安装配置 **v2rayN**（含订阅导入、HY2 内核切换 sing-box、登录自启动、测速）。
